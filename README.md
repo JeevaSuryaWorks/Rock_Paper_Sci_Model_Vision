@@ -103,8 +103,8 @@ LABELS_PATH = r"\labels.txt"
 
 When running the project on another computer, update these two values to match the local project directory before starting the app. The files must be:
 
-- `Model RPS/keras_model.h5`
-- `Model RPS/labels.txt`
+- `/keras_model.h5`
+- `/labels.txt`
 
 The labels file should contain one class per line. The supported gesture names should include `Rock`, `Paper`, and `Scissors`, for example:
 
