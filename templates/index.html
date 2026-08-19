@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Rock Paper Scissors</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            background:
+                linear-gradient(
+                    135deg,
+                    #141e30,
+                    #243b55
+                );
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .camera-section,
+        .result-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .camera-title,
+        .result-title {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        video,
+        canvas {
+            width: 100%;
+            border-radius: 12px;
+            display: block;
+        }
+
+        video {
+            background: #000;
+        }
+
+        canvas {
+            margin-top: 15px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        #captureButton {
+            background: #22c55e;
+            color: white;
+        }
+
+        #resetButton {
+            background: #64748b;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .prediction-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            margin-bottom: 15px;
+        }
+
+        .gesture {
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        .confidence {
+            margin-top: 10px;
+            color: #cbd5e1;
+        }
+
+        .battle {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .player,
+        .computer {
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .move {
+            font-size: 1.8rem;
+            margin-top: 8px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .vs {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .game-result {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            min-height: 25px;
+            color: #cbd5e1;
+        }
+
+        .error {
+            color: #f87171;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        @media (max-width: 700px) {
+
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.7rem;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <h1>🤖 AI Rock Paper Scissors</h1>
+
+    <p class="subtitle">
+        Show your hand to the camera and let AI recognize your move.
+    </p>
+
+
+    <div class="game-area">
+
+        <!-- ==========================================
+             CAMERA SECTION
+             ========================================== -->
+
+        <section class="camera-section">
+
+            <h2 class="camera-title">
+                📷 Camera
+            </h2>
+
+            <video
+                id="video"
+                autoplay
+                playsinline
+            ></video>
+
+            <canvas
+                id="canvas"
+                style="display: none;"
+            ></canvas>
+
+            <div class="button-container">
+
+                <button
+                    id="captureButton"
+                    onclick="captureImage()"
+                >
+                    Capture & Play
+                </button>
+
+                <button
+                    id="resetButton"
+                    onclick="resetGame()"
+                >
+                    Reset
+                </button>
+
+            </div>
+
+            <p
+                id="status"
+                class="status"
+            >
+                Starting camera...
+            </p>
+
+        </section>
+
+
+        <!-- ==========================================
+             RESULT SECTION
+             ========================================== -->
+
+        <section class="result-section">
+
+            <h2 class="result-title">
+                🧠 AI Prediction
+            </h2>
+
+
+            <div class="prediction-box">
+
+                <div>
+                    Recognized Gesture
+                </div>
+
+                <div
+                    id="gesture"
+                    class="gesture"
+                >
+                    —
+                </div>
+
+                <div
+                    id="confidence"
+                    class="confidence"
+                >
+                    Confidence: —
+                </div>
+
+            </div>
+
+
+            <div class="battle">
+
+                <div class="player">
+
+                    <div>
+                        👤 You
+                    </div>
+
+                    <div
+                        id="playerMove"
+                        class="move"
+                    >
+                        —
+                    </div>
+
+                </div>
+
+
+                <div class="vs">
+                    VS
+                </div>
+
+
+                <div class="computer">
+
+                    <div>
+                        🤖 Computer
+                    </div>
+
+                    <div
+                        id="computerMove"
+                        class="move"
+                    >
+                        —
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="gameResult"
+                class="game-result"
+            >
+                Ready!
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // --------------------------------------------------
+    // Get HTML elements
+    // --------------------------------------------------
+
+    const video = document.getElementById("video");
+
+    const canvas = document.getElementById("canvas");
+
+    const captureButton =
+        document.getElementById("captureButton");
+
+    const statusElement =
+        document.getElementById("status");
+
+    const gestureElement =
+        document.getElementById("gesture");
+
+    const confidenceElement =
+        document.getElementById("confidence");
+
+    const playerMoveElement =
+        document.getElementById("playerMove");
+
+    const computerMoveElement =
+        document.getElementById("computerMove");
+
+    const gameResultElement =
+        document.getElementById("gameResult");
+
+
+    // --------------------------------------------------
+    // Start webcam
+    // --------------------------------------------------
+
+    async function startCamera() {
+
+        try {
+
+            const stream =
+                await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: {
+                            ideal: 640
+                        },
+                        height: {
+                            ideal: 480
+                        },
+                        facingMode: "user"
+                    },
+                    audio: false
+                });
+
+            video.srcObject = stream;
+
+            statusElement.textContent =
+                "Camera ready. Show Rock, Paper, or Scissors.";
+
+            statusElement.className =
+                "status success";
+
+        } catch (error) {
+
+            console.error(
+                "Camera error:",
+                error
+            );
+
+            statusElement.textContent =
+                "Unable to access camera. Please allow camera permission.";
+
+            statusElement.className =
+                "status error";
+        }
+    }
+
+
+    // --------------------------------------------------
+    // Capture webcam frame
+    // --------------------------------------------------
+
+    async function captureImage() {
+
+        if (!video.videoWidth || !video.videoHeight) {
+
+            statusElement.textContent =
+                "Camera is not ready yet.";
+
+            return;
+        }
+
+
+        // Match canvas dimensions with video.
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+
+        // Draw current video frame onto canvas.
+        const context =
+            canvas.getContext("2d");
+
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+
+        // Convert canvas image to JPEG blob.
+        canvas.toBlob(
+            async function(blob) {
+
+                if (!blob) {
+
+                    statusElement.textContent =
+                        "Unable to capture image.";
+
+                    return;
+                }
+
+                await sendImageToServer(blob);
+
+            },
+            "image/jpeg",
+            0.90
+        );
+    }
+
+
+    // --------------------------------------------------
+    // Send captured image to Flask
+    // --------------------------------------------------
+
+    async function sendImageToServer(blob) {
+
+        try {
+
+            captureButton.disabled = true;
+
+            statusElement.textContent =
+                "AI is analyzing your gesture...";
+
+            statusElement.className =
+                "status";
+
+
+            // Create multipart form data.
+            const formData =
+                new FormData();
+
+            formData.append(
+                "image",
+                blob,
+                "webcam.jpg"
+            );
+
+
+            // Send image to Flask.
+            const response =
+                await fetch("/predict", {
+                    method: "POST",
+                    body: formData
+                });
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.error ||
+                    "Prediction failed."
+                );
+            }
+
+
+            // Update prediction.
+            gestureElement.textContent =
+                data.gesture;
+
+            confidenceElement.textContent =
+                `Confidence: ${data.confidence}%`;
+
+
+            // Update player move.
+            playerMoveElement.textContent =
+                data.gesture;
+
+
+            // Update computer move.
+            computerMoveElement.textContent =
+                data.computer;
+
+
+            // Update result.
+            gameResultElement.textContent =
+                data.result;
+
+
+            statusElement.textContent =
+                "Prediction completed successfully.";
+
+            statusElement.className =
+                "status success";
+
+
+        } catch (error) {
+
+            console.error(
+                "Prediction error:",
+                error
+            );
+
+            statusElement.textContent =
+                error.message;
+
+            statusElement.className =
+                "status error";
+
+            gameResultElement.textContent =
+                "Error";
+
+        } finally {
+
+            captureButton.disabled = false;
+
+        }
+    }
+
+
+    // --------------------------------------------------
+    // Reset game
+    // --------------------------------------------------
+
+    function resetGame() {
+
+        gestureElement.textContent =
+            "—";
+
+        confidenceElement.textContent =
+            "Confidence: —";
+
+        playerMoveElement.textContent =
+            "—";
+
+        computerMoveElement.textContent =
+            "—";
+
+        gameResultElement.textContent =
+            "Ready!";
+
+        statusElement.textContent =
+            "Show your gesture and click Capture & Play.";
+
+        statusElement.className =
+            "status";
+    }
+
+
+    // --------------------------------------------------
+    // Start application
+    // --------------------------------------------------
+
+    window.addEventListener(
+        "load",
+        startCamera
+    );
+
+</script>
+
+</body>
+
+</html>
